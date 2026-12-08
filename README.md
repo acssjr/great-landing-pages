@@ -15,6 +15,7 @@ O objetivo é adiantar decisões recorrentes sem transformar projetos diferentes
 - CTA persistente, carrosséis e movimento funcional;
 - otimização de SVGs, imagens, fontes e carregamento inicial;
 - testes de comportamento, geometria responsiva, acessibilidade e performance;
+- preflight das skills dependentes, com origem canônica e instalação quando possível;
 - prévia local antes de qualquer commit, push ou deploy.
 
 ## Instalação
@@ -49,7 +50,24 @@ A skill coordena conhecimentos especializados que devem estar disponíveis no am
 - `web-performance-optimization`;
 - `find-animation-opportunities` e `animate`.
 
-Se um gate obrigatório não estiver instalado, a pipeline deve informar o impedimento em vez de simular sua aplicação.
+Antes do briefing, a pipeline confere as skills disponíveis. Se uma dependência pública conhecida estiver ausente, ela aponta a origem correta e pode instalá-la; se a origem não estiver registrada, informa o bloqueio em vez de adivinhar um repositório ou simular sua aplicação.
+
+## Preflight de dependências
+
+Verificação somente leitura:
+
+```bash
+node skills/landing-page-pipeline/scripts/check-dependencies.mjs
+node skills/landing-page-pipeline/scripts/check-dependencies.mjs --json
+```
+
+Instalação global das dependências públicas obrigatórias que estiverem ausentes:
+
+```bash
+node skills/landing-page-pipeline/scripts/check-dependencies.mjs --install
+```
+
+Acrescente `--include-optional` para instalar também `no-ai-slop`. A skill `schwartz-copy` não possui origem pública registrada neste projeto; se ela estiver ausente, a pipeline solicitará uma cópia confiável ou o repositório correto em vez de instalar um homônimo.
 
 ## Fluxo resumido
 
@@ -83,6 +101,7 @@ skills/landing-page-pipeline/
 ├── agents/openai.yaml
 ├── references/
 │   ├── briefing-essencial.md
+│   ├── dependencias.md
 │   ├── arquitetura-e-copy.md
 │   ├── interface-mobile-first.md
 │   ├── movimento-e-componentes.md
@@ -90,7 +109,9 @@ skills/landing-page-pipeline/
 │   └── testes-e-entrega.md
 └── scripts/
     ├── audit-assets.mjs
-    └── audit-assets.node-check.mjs
+    ├── audit-assets.node-check.mjs
+    ├── check-dependencies.mjs
+    └── check-dependencies.node-check.mjs
 ```
 
 ## Auditor de assets
@@ -106,6 +127,7 @@ Teste do auditor:
 
 ```bash
 node --test skills/landing-page-pipeline/scripts/audit-assets.node-check.mjs
+node --test skills/landing-page-pipeline/scripts/check-dependencies.node-check.mjs
 ```
 
 O relatório mede os arquivos, mas não substitui SVGO, Squoosh nem a comparação visual antes/depois.
